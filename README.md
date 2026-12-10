@@ -1,0 +1,136 @@
+# Marketplace API
+
+Серверна частина маркетплейсу оголошень на ASP.NET Core 8 з Entity Framework Core та SQLite. Це монолітний застосунок етапу 1 наскрізного проєкту курсу «Розробка клієнт-серверних застосунків».
+
+## Можливості на етапі 1
+
+- Структура проєкту з багатошаровою архітектурою: Controllers → Services → Repositories → Data.
+- Доменна модель: User, Category, Listing, Favorite, Message (ER-діаграма в `docs/er-diagram.md`).
+- Підключення SQLite через EF Core, сідування початкових даних, автоматичне застосування міграцій при старті.
+- Статичний аналіз і форматування: `Directory.Build.props`, `.editorconfig`, аналізатори .NET.
+- Службовий endpoint перевірки стану `GET /health`.
+- Ендпоїнти для читання: категорії та опубліковані оголошення.
+
+## Вимоги
+
+- .NET SDK 8.0 або новіше
+- Git
+
+Перевірка: `dotnet --version`.
+
+## Змінні оточення
+
+| Змінна | Призначення | За замовчуванням |
+|---|---|---|
+| `ConnectionStrings__Marketplace` | Рядок підключення до бази | `Data Source=marketplace.db` з `appsettings.json` |
+
+Секрети в репозиторії не зберігаються. Для SQLite рядок підключення не містить паролів. Для іншої СУБД передавайте рядок через цю змінну.
+
+## Запуск з нуля
+
+1. Клонувати репозиторій і перейти в його папку:
+
+```bash
+git clone <URL-репозиторію> Marketplace
+cd Marketplace
+```
+
+2. Відновити залежності та зібрати рішення:
+
+```bash
+dotnet restore
+dotnet build
+```
+
+3. Встановити інструмент міграцій один раз:
+
+```bash
+dotnet tool install --global dotnet-ef --version 8.0.11
+```
+
+4. Створити першу міграцію (потрібна лише при першому запуску або після зміни моделі):
+
+```bash
+dotnet ef migrations add InitialCreate --project src/Marketplace.Api --startup-project src/Marketplace.Api
+```
+
+5. Запустити застосунок. Міграції застосуються автоматично:
+
+```bash
+dotnet run --project src/Marketplace.Api
+```
+
+Застосунок стартує за адресою, яку виведе консоль (зазвичай `http://localhost:5xxx`).
+
+## Перевірка
+
+Стан застосунку:
+
+```bash
+curl http://localhost:5000/health
+```
+
+Очікувана відповідь: `Healthy`. Порт замініть на той, що виведено в консолі.
+
+Категорії:
+
+```bash
+curl http://localhost:5000/api/categories
+```
+
+Опубліковані оголошення:
+
+```bash
+curl http://localhost:5000/api/listings
+curl "http://localhost:5000/api/listings?categoryId=1"
+curl http://localhost:5000/api/listings/1
+```
+
+Оголошення зі статусом Draft (ID 4) та Sold (ID 5) не повертаються публічними ендпоінтами, тому запит `/api/listings/5` повертає 404.
+
+## Статичний аналіз і форматування
+
+Перевірка без змін:
+
+```bash
+dotnet format Marketplace.sln --verify-no-changes
+```
+
+Автоматичне виправлення:
+
+```bash
+dotnet format Marketplace.sln
+```
+
+Попередження аналізаторів і правила стилю видно під час `dotnet build`.
+
+## Структура проєкту
+
+```
+Marketplace/
+├── Directory.Build.props
+├── .editorconfig
+├── Marketplace.sln
+├── docs/
+│   └── er-diagram.md
+└── src/
+    └── Marketplace.Api/
+        ├── Contracts/      DTO-записи для відповідей API
+        ├── Controllers/    HTTP-ендпоінти
+        ├── Services/       бізнес-логіка та маппінг у DTO
+        ├── Repositories/   доступ до даних через EF Core
+        ├── Data/           AppDbContext, конфігурація моделі, сідування
+        ├── Models/         сутності доменної моделі
+        ├── Migrations/     міграції EF Core (створюються командою dotnet ef)
+        ├── Program.cs
+        └── appsettings.json
+```
+
+## Історія змін етапу
+
+1. Ініціалізація рішення, статичний аналіз, endpoint `/health`.
+2. Доменна модель.
+3. Шар даних EF Core, сідування, автоматичні міграції.
+4. Репозиторії, сервіси, DTO.
+5. Ендпоінти REST.
+6. Документація та ER-діаграма.
