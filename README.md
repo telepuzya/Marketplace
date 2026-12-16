@@ -142,3 +142,10 @@ Marketplace/
 - Каталог зберігання задається в `Storage:UploadPath` (за замовчуванням `uploads/`).
 - Нова таблиця `ListingImages` потребує міграції: `dotnet ef migrations add AddListingImages --project src/Marketplace.Api --startup-project src/Marketplace.Api`.
 - Тести: `dotnet test tests/Marketplace.Api.Tests`.
+
+## Етап 4: фонові задачі, інтеграції та оптимізація
+
+- Фонова задача `ListingArchiveWorker` (BackgroundService) раз на годину переводить опубліковані оголошення старші за 90 днів у статус `Archived`. Параметри: `Jobs:ArchiveIntervalMinutes` і `Jobs:ArchiveAfterDays`.
+- Зовнішня інтеграція: курси валют із публічного API (`ExchangeRates:BaseUrl`). Ендпоїнт `GET /api/listings/{id}/price?currency=USD` повертає ціну оголошення в заданій валюті. Курс кешується в `IMemoryCache` на одну годину, а при недоступності API повертається 503.
+- Пагінація списку оголошень: `GET /api/listings?page=1&pageSize=20` (максимум 100). Відповідь містить `items`, `total`, `page`, `pageSize`.
+- Вихідне кешування (Output Cache) для списку оголошень на 60 секунд.

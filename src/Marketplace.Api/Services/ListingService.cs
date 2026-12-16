@@ -6,11 +6,15 @@ namespace Marketplace.Api.Services;
 
 public class ListingService(IListingRepository listings) : IListingService
 {
-    public async Task<IReadOnlyList<ListingDto>> GetPublishedAsync(int? categoryId, CancellationToken cancellationToken)
+    public async Task<PagedListingsDto> GetPublishedAsync(ListingQuery query, CancellationToken cancellationToken)
     {
-        var items = await listings.GetPublishedAsync(categoryId, cancellationToken);
+        var (items, total) = await listings.GetPublishedAsync(query, cancellationToken);
 
-        return items.Select(ToDto).ToList();
+        return new PagedListingsDto(
+            items.Select(ToDto).ToList(),
+            total,
+            query.Page,
+            query.PageSize);
     }
 
     public async Task<ListingDto?> GetPublishedByIdAsync(int id, CancellationToken cancellationToken)

@@ -20,11 +20,22 @@ public class ListingsEndpointTests(ApiFactory factory) : IClassFixture<ApiFactor
     [Fact]
     public async Task Public_listings_contain_only_published_items()
     {
-        var listings = await _client.GetFromJsonAsync<List<ListingDto>>("/api/listings");
+        var page = await _client.GetFromJsonAsync<PagedListingsDto>("/api/listings");
 
-        Assert.NotNull(listings);
-        Assert.NotEmpty(listings!);
-        Assert.All(listings!, listing => Assert.Equal("Published", listing.Status));
+        Assert.NotNull(page);
+        Assert.NotEmpty(page!.Items);
+        Assert.All(page.Items, listing => Assert.Equal("Published", listing.Status));
+    }
+
+    [Fact]
+    public async Task Listings_are_paginated()
+    {
+        var page = await _client.GetFromJsonAsync<PagedListingsDto>("/api/listings?page=1&pageSize=2");
+
+        Assert.NotNull(page);
+        Assert.True(page!.Items.Count <= 2);
+        Assert.Equal(2, page.PageSize);
+        Assert.True(page.Total >= page.Items.Count);
     }
 
     [Fact]
