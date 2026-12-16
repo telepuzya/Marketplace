@@ -149,3 +149,14 @@ Marketplace/
 - Зовнішня інтеграція: курси валют із публічного API (`ExchangeRates:BaseUrl`). Ендпоїнт `GET /api/listings/{id}/price?currency=USD` повертає ціну оголошення в заданій валюті. Курс кешується в `IMemoryCache` на одну годину, а при недоступності API повертається 503.
 - Пагінація списку оголошень: `GET /api/listings?page=1&pageSize=20` (максимум 100). Відповідь містить `items`, `total`, `page`, `pageSize`.
 - Вихідне кешування (Output Cache) для списку оголошень на 60 секунд.
+
+## Етап 5: JWT-автентифікація
+
+- Реєстрація: `POST /api/auth/register` (новий користувач отримує роль Buyer).
+- Вхід: `POST /api/auth/login` повертає JWT-токен `accessToken`.
+- Паролі зберігаються як PBKDF2-SHA256 (100 000 ітерацій) з окремою сіллю.
+- Створення оголошення: `POST /api/listings` з заголовком `Authorization: Bearer <token>`, доступно ролям Seller та Admin.
+- Завантаження зображень доступне тільки Seller та Admin.
+- Параметри токена: `Jwt:Key`, `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpiresMinutes`. У продакшені ключ передавайте змінною `Jwt__Key`, а не зберігайте в `appsettings.json`.
+- Тестові акаунти з сідування: `seller@example.com` і `admin@example.com`, пароль `Password123!`.
+- Оновлено модель User (поле PasswordHash) і сідування: потрібна нова міграція, `dotnet ef migrations add AddAuth --project src/Marketplace.Api --startup-project src/Marketplace.Api`.

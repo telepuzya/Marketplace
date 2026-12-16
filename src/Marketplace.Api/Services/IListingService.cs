@@ -7,4 +7,6 @@ public interface IListingService
     Task<PagedListingsDto> GetPublishedAsync(ListingQuery query, CancellationToken cancellationToken);
 
     Task<ListingDto?> GetPublishedByIdAsync(int id, CancellationToken cancellationToken);
+
+    Task<ListingDto?> CreateAsync(int sellerId, CreateListingRequest request, CancellationToken cancellationToken);
 }

@@ -37,4 +37,17 @@ public class ListingRepository(AppDbContext db) : IListingRepository
             .FirstOrDefaultAsync(
                 listing => listing.Id == id && listing.Status == ListingStatus.Published,
                 cancellationToken);
+
+    public Task<bool> CategoryExistsAsync(int categoryId, CancellationToken cancellationToken) =>
+        db.Categories.AnyAsync(category => category.Id == categoryId, cancellationToken);
+
+    public async Task<Listing> AddAsync(Listing listing, CancellationToken cancellationToken)
+    {
+        db.Listings.Add(listing);
+        await db.SaveChangesAsync(cancellationToken);
+        await db.Entry(listing).Reference(item => item.Category).LoadAsync(cancellationToken);
+        await db.Entry(listing).Reference(item => item.Seller).LoadAsync(cancellationToken);
+
+        return listing;
+    }
 }

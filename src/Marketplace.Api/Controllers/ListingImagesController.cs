@@ -1,4 +1,5 @@
 using Marketplace.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,6 +10,7 @@ namespace Marketplace.Api.Controllers;
 public class ListingImagesController(IListingImageService images) : ControllerBase
 {
     [HttpPost("{listingId:int}/images")]
+    [Authorize(Roles = "Seller,Admin")]
     [RequestSizeLimit(6 * 1024 * 1024)]
     public async Task<IActionResult> Upload(int listingId, IFormFile? file, CancellationToken cancellationToken)
     {

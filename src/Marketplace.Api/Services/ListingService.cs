@@ -24,6 +24,29 @@ public class ListingService(IListingRepository listings) : IListingService
         return listing is null ? null : ToDto(listing);
     }
 
+    public async Task<ListingDto?> CreateAsync(int sellerId, CreateListingRequest request, CancellationToken cancellationToken)
+    {
+        if (!await listings.CategoryExistsAsync(request.CategoryId, cancellationToken))
+        {
+            return null;
+        }
+
+        var listing = await listings.AddAsync(
+            new Listing
+            {
+                Title = request.Title.Trim(),
+                Description = request.Description.Trim(),
+                Price = request.Price,
+                Status = ListingStatus.Draft,
+                CreatedAt = DateTime.UtcNow,
+                SellerId = sellerId,
+                CategoryId = request.CategoryId
+            },
+            cancellationToken);
+
+        return ToDto(listing);
+    }
+
     private static ListingDto ToDto(Listing listing) =>
         new(
             listing.Id,

@@ -17,6 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<ListingImage> ListingImages => Set<ListingImage>();
 
+    private const string SeedPasswordHash = "100000.AAECAwQFBgcICQoLDA0ODw==.OXIGQ0kq5id2vO+plZcThyZ2Mseaskr6zrwDi5cqTTA=";
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<User>(entity =>
@@ -26,6 +28,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasIndex(user => user.Email).IsUnique();
             entity.Property(user => user.DisplayName).HasMaxLength(100).IsRequired();
             entity.Property(user => user.Role).HasConversion<string>().HasMaxLength(20);
+            entity.Property(user => user.PasswordHash).HasMaxLength(256).IsRequired();
 
             entity.HasData(
                 new User
@@ -34,6 +37,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                     Email = "admin@example.com",
                     DisplayName = "Адміністратор",
                     Role = UserRole.Admin,
+                    PasswordHash = SeedPasswordHash,
                     CreatedAt = new DateTime(2026, 1, 5, 9, 0, 0, DateTimeKind.Utc)
                 },
                 new User
@@ -42,6 +46,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                     Email = "seller@example.com",
                     DisplayName = "Олена Продавець",
                     Role = UserRole.Seller,
+                    PasswordHash = SeedPasswordHash,
                     CreatedAt = new DateTime(2026, 1, 10, 9, 0, 0, DateTimeKind.Utc)
                 },
                 new User
@@ -50,6 +55,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                     Email = "buyer@example.com",
                     DisplayName = "Ігор Покупець",
                     Role = UserRole.Buyer,
+                    PasswordHash = SeedPasswordHash,
                     CreatedAt = new DateTime(2026, 2, 15, 9, 0, 0, DateTimeKind.Utc)
                 });
         });

@@ -8,4 +8,8 @@ public interface IListingRepository
     Task<(IReadOnlyList<Listing> Items, int Total)> GetPublishedAsync(ListingQuery query, CancellationToken cancellationToken);
 
     Task<Listing?> GetPublishedByIdAsync(int id, CancellationToken cancellationToken);
+
+    Task<bool> CategoryExistsAsync(int categoryId, CancellationToken cancellationToken);
+
+    Task<Listing> AddAsync(Listing listing, CancellationToken cancellationToken);
 }

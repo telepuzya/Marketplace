@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using Marketplace.Api.Contracts;
 using Marketplace.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 
@@ -35,5 +37,19 @@ public class ListingsController(IListingService listings) : ControllerBase
         }
 
         return Ok(listing);
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Seller,Admin")]
+    public async Task<ActionResult<ListingDto>> Create(
+        [FromBody] CreateListingRequest request,
+        CancellationToken cancellationToken)
+    {
+        var sellerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var listing = await listings.CreateAsync(sellerId, request, cancellationToken);
+
+        return listing is null
+            ? BadRequest(new { error = "Категорію не знайдено." })
+            : StatusCode(StatusCodes.Status201Created, listing);
     }
 }
