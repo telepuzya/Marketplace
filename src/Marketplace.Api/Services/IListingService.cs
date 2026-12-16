@@ -9,4 +9,8 @@ public interface IListingService
     Task<ListingDto?> GetPublishedByIdAsync(int id, CancellationToken cancellationToken);
 
     Task<ListingDto?> CreateAsync(int sellerId, CreateListingRequest request, CancellationToken cancellationToken);
+
+    Task<ListingOwnership?> GetOwnershipAsync(int id, CancellationToken cancellationToken);
+
+    Task<bool> UpdateAsync(int id, UpdateListingRequest request, CancellationToken cancellationToken);
 }

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Marketplace.Api.Contracts;
 using Marketplace.Api.Services;
+using Marketplace.Api.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
@@ -51,5 +52,30 @@ public class ListingsController(IListingService listings) : ControllerBase
         return listing is null
             ? BadRequest(new { error = "Категорію не знайдено." })
             : StatusCode(StatusCodes.Status201Created, listing);
+    }
+
+    [HttpPut("{id:int}")]
+    [Authorize(Roles = "Seller,Admin")]
+    public async Task<IActionResult> Update(
+        int id,
+        [FromBody] UpdateListingRequest request,
+        [FromServices] IAuthorizationService authorization,
+        CancellationToken cancellationToken)
+    {
+        var ownership = await listings.GetOwnershipAsync(id, cancellationToken);
+        if (ownership is null)
+        {
+            return NotFound();
+        }
+
+        var access = await authorization.AuthorizeAsync(User, ownership, ListingOwnerOrAdminHandler.PolicyName);
+        if (!access.Succeeded)
+        {
+            return Forbid();
+        }
+
+        await listings.UpdateAsync(id, request, cancellationToken);
+
+        return NoContent();
     }
 }

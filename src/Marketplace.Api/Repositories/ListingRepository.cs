@@ -50,4 +50,27 @@ public class ListingRepository(AppDbContext db) : IListingRepository
 
         return listing;
     }
+
+    public Task<ListingOwnership?> GetOwnershipAsync(int id, CancellationToken cancellationToken) =>
+        db.Listings
+            .AsNoTracking()
+            .Where(listing => listing.Id == id)
+            .Select(listing => new ListingOwnership(listing.SellerId))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<bool> UpdateAsync(int id, UpdateListingRequest request, CancellationToken cancellationToken)
+    {
+        var listing = await db.Listings.FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
+        if (listing is null)
+        {
+            return false;
+        }
+
+        listing.Title = request.Title.Trim();
+        listing.Description = request.Description.Trim();
+        listing.Price = request.Price;
+        await db.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
 }

@@ -1,11 +1,13 @@
 using Marketplace.Api.Contracts;
 using Marketplace.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Marketplace.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
+[EnableRateLimiting("auth")]
 public class AuthController(IAuthService auth) : ControllerBase
 {
     [HttpPost("register")]

@@ -58,4 +58,10 @@ public class ListingService(IListingRepository listings) : IListingService
             listing.Category.Name,
             listing.Seller.DisplayName,
             listing.CreatedAt);
+
+    public Task<ListingOwnership?> GetOwnershipAsync(int id, CancellationToken cancellationToken) =>
+        listings.GetOwnershipAsync(id, cancellationToken);
+
+    public Task<bool> UpdateAsync(int id, UpdateListingRequest request, CancellationToken cancellationToken) =>
+        listings.UpdateAsync(id, request, cancellationToken);
 }

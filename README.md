@@ -160,3 +160,15 @@ Marketplace/
 - Параметри токена: `Jwt:Key`, `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpiresMinutes`. У продакшені ключ передавайте змінною `Jwt__Key`, а не зберігайте в `appsettings.json`.
 - Тестові акаунти з сідування: `seller@example.com` і `admin@example.com`, пароль `Password123!`.
 - Оновлено модель User (поле PasswordHash) і сідування: потрібна нова міграція, `dotnet ef migrations add AddAuth --project src/Marketplace.Api --startup-project src/Marketplace.Api`.
+
+## Етап 6: авторизація та захист від типових атак
+
+- Політика `ListingOwnerOrAdmin`: змінювати оголошення (`PUT /api/listings/{id}`) може власник або адміністратор. Для інших повертається 403.
+- Ролі: створювати оголошення і завантажувати зображення можуть тільки Seller та Admin. Роль при реєстрації завжди Buyer, підвищити роль через API не можна.
+- Ліміт запитів: `POST /api/auth/*` дозволяє 10 запитів за хвилину з однієї IP-адреси, далі повертається 429.
+- Заголовки безпеки: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy`.
+- CORS: дозволені джерела задаються в `Cors:AllowedOrigins`, інші домени не отримують доступу.
+- Обмеження розміру тіла запиту: 6 МБ.
+- Помилки віддаються у форматі ProblemDetails без трасувань стеку.
+- Захист від SQL-ін'єкцій: усі запити йдуть через EF Core з параметрами, сирий SQL не використовується.
+- Для входу повідомлення про помилку однакове для неіснуючого email і невірного пароля, щоб не розкривати наявність акаунтів.

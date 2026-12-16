@@ -12,4 +12,8 @@ public interface IListingRepository
     Task<bool> CategoryExistsAsync(int categoryId, CancellationToken cancellationToken);
 
     Task<Listing> AddAsync(Listing listing, CancellationToken cancellationToken);
+
+    Task<ListingOwnership?> GetOwnershipAsync(int id, CancellationToken cancellationToken);
+
+    Task<bool> UpdateAsync(int id, UpdateListingRequest request, CancellationToken cancellationToken);
 }
