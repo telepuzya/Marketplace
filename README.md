@@ -172,3 +172,11 @@ Marketplace/
 - Помилки віддаються у форматі ProblemDetails без трасувань стеку.
 - Захист від SQL-ін'єкцій: усі запити йдуть через EF Core з параметрами, сирий SQL не використовується.
 - Для входу повідомлення про помилку однакове для неіснуючого email і невірного пароля, щоб не розкривати наявність акаунтів.
+
+## Етап 7: зовнішня автентифікація (Google OAuth)
+
+- Вхід: відкрийте у браузері `GET /api/auth/google/login`. Застосунок перенаправить на сторінку входу Google, а після підтвердження поверне JSON з JWT-токеном (той самий формат, що і при звичайному вході).
+- Callback: `GET /api/auth/google/callback`. Якщо користувача з таким email немає, створюється акаунт з роллю Buyer. Такі акаунти входять тільки через Google, пароль для них не задано.
+- Налаштування клієнта в Google Cloud Console: створіть OAuth Client ID типу Web application і додайте Authorized redirect URI `<адреса застосунку>/signin-google`, наприклад `https://localhost:7000/signin-google`.
+- Змінні оточення: `Authentication__Google__ClientId` і `Authentication__Google__ClientSecret`. Без ClientId вхід через Google вимкнено, ендпоїнт повертає 503, а застосунок працює як раніше.
+- Тести: `dotnet test tests/Marketplace.Api.Tests`.

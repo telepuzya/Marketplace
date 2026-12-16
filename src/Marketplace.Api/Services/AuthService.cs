@@ -48,4 +48,25 @@ public class AuthService(IUserRepository users, IPasswordHasher hasher, ITokenSe
 
         return new AuthResponseDto(token, expiresAt, user.Email, user.Role.ToString());
     }
+
+    public async Task<AuthResponseDto> SignInWithExternalAsync(
+        string email,
+        string displayName,
+        CancellationToken cancellationToken)
+    {
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        var user = await users.GetByEmailAsync(normalizedEmail, cancellationToken)
+            ?? await users.AddAsync(
+                new User
+                {
+                    Email = normalizedEmail,
+                    DisplayName = displayName.Trim()[..Math.Min(displayName.Trim().Length, 100)],
+                    PasswordHash = string.Empty,
+                    Role = UserRole.Buyer,
+                    CreatedAt = DateTime.UtcNow
+                },
+                cancellationToken);
+
+        return Issue(user);
+    }
 }
