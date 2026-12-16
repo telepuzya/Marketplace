@@ -1,6 +1,7 @@
 using Marketplace.Api.Data;
 using Marketplace.Api.Repositories;
 using Marketplace.Api.Services;
+using Marketplace.Api.Storage;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,8 +14,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IListingRepository, ListingRepository>();
+builder.Services.AddScoped<IListingImageRepository, ListingImageRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IListingService, ListingService>();
+builder.Services.AddScoped<IListingImageService, ListingImageService>();
+builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
 
 var app = builder.Build();
 
@@ -28,3 +32,5 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 
 app.Run();
+
+public partial class Program { }

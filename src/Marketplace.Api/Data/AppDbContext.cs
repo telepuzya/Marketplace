@@ -15,6 +15,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<Message> Messages => Set<Message>();
 
+    public DbSet<ListingImage> ListingImages => Set<ListingImage>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<User>(entity =>
@@ -189,6 +191,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .WithMany(user => user.ReceivedMessages)
                 .HasForeignKey(message => message.RecipientId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ListingImage>(entity =>
+        {
+            entity.HasKey(image => image.Id);
+            entity.Property(image => image.FileName).HasMaxLength(64).IsRequired();
+            entity.HasIndex(image => image.FileName).IsUnique();
+            entity.Property(image => image.ContentType).HasMaxLength(50).IsRequired();
+
+            entity.HasOne(image => image.Listing)
+                .WithMany(listing => listing.Images)
+                .HasForeignKey(image => image.ListingId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

@@ -134,3 +134,11 @@ Marketplace/
 4. Репозиторії, сервіси, DTO.
 5. Ендпоінти REST.
 6. Документація та ER-діаграма.
+
+## Етап 3: файли та тести
+
+- Завантаження зображень до оголошення: `POST /api/listings/{id}/images` (JPEG або PNG, до 5 МБ). Тип файлу визначається за сигнатурою вмісту, а не за розширенням.
+- Отримання зображення: `GET /api/listings/images/{fileName}`.
+- Каталог зберігання задається в `Storage:UploadPath` (за замовчуванням `uploads/`).
+- Нова таблиця `ListingImages` потребує міграції: `dotnet ef migrations add AddListingImages --project src/Marketplace.Api --startup-project src/Marketplace.Api`.
+- Тести: `dotnet test tests/Marketplace.Api.Tests`.

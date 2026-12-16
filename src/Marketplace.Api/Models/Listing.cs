@@ -25,4 +25,6 @@ public class Listing
     public ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
 
     public ICollection<Message> Messages { get; set; } = new List<Message>();
+
+    public ICollection<ListingImage> Images { get; set; } = new List<ListingImage>();
 }
